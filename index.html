@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>SHUTTYWINS — Markets</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">S</span> SHUTTYWINS<span class="dot">.</span></a>
+  <div class="top-actions"><span id="connection" class="pill">Connecting…</span><button id="authOpen" class="button ghost">Sign in</button><button id="signOut" class="button ghost hidden">Sign out</button></div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div><p class="eyebrow">MARKET INTELLIGENCE</p><h1>Trade smarter.<br><span>See the markets clearly.</span></h1><p class="muted">Track indicative crypto and foreign-exchange reference prices in one place.</p></div>
+    <div class="hero-card"><span class="eyebrow">PLATFORM STATUS</span><strong id="marketStatus">Loading markets</strong><small>Prices are informational and may be delayed. No live orders are executed.</small></div>
+  </section>
+  <section class="metrics">
+    <article class="metric"><span>Tracked crypto assets</span><strong>06</strong></article>
+    <article class="metric"><span>FX reference pairs</span><strong>04</strong></article>
+    <article class="metric"><span>Account</span><strong id="accountState">Guest</strong></article>
+  </section>
+  <section class="section-head"><div><p class="eyebrow">MARKET WATCH</p><h2>Crypto markets</h2></div><button id="refresh" class="button ghost">Refresh prices</button></section>
+  <section id="cryptoGrid" class="market-grid"><div class="loading">Loading market data…</div></section>
+  <section class="section-head"><div><p class="eyebrow">CURRENCY REFERENCE</p><h2>Forex rates</h2></div><span class="muted small">Indicative reference rates · EUR base</span></section>
+  <section id="fxGrid" class="fx-grid"><div class="loading">Loading FX rates…</div></section>
+  <section class="section-head"><div><p class="eyebrow">PRACTICE WORKSPACE</p><h2>Practice order ticket</h2></div><span class="pill warning">Simulation only</span></section>
+  <section class="workspace">
+    <div class="panel chart-panel"><div class="panel-head"><div><h3 id="chartTitle">BTC / USD</h3><span class="muted small">Illustrative recent price history</span></div><span id="chartPrice" class="price">—</span></div><canvas id="priceChart" height="150"></canvas></div>
+    <form id="orderForm" class="panel order-panel">
+      <h3>Place a practice order</h3>
+      <label>Market<select id="instrument"><option value="BTCUSD">BTC / USD</option><option value="ETHUSD">ETH / USD</option><option value="SOLUSD">SOL / USD</option><option value="EURUSD">EUR / USD</option><option value="GBPUSD">GBP / USD</option></select></label>
+      <div class="two"><label>Side<select id="side"><option value="buy">Buy</option><option value="sell">Sell</option></select></label><label>Order type<select id="orderType"><option value="market">Market</option><option value="limit">Limit</option></select></label></div>
+      <label>Quantity<input id="quantity" type="number" min="0.00000001" max="100000000" step="any" value="0.01" required></label>
+      <button class="button primary full" type="submit">Record practice order</button>
+      <p id="orderMessage" class="muted small">Sign in to save practice activity. This does not place a real trade.</p>
+    </form>
+  </section>
+  <section class="section-head"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Practice history</h2></div></section>
+  <section class="panel"><div id="history" class="history muted">Sign in to view your practice history.</div></section>
+  <footer><span>© <span id="year"></span> SHUTTYWINS</span><span>Informational market data · No brokerage or custody services</span></footer>
+</main>
+<dialog id="authDialog">
+  <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
+  <p class="eyebrow">YOUR ACCOUNT</p><h2 id="authTitle">Welcome back</h2>
+  <form id="authForm" class="auth-form"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password<input id="password" type="password" minlength="8" autocomplete="current-password" required></label><button id="authSubmit" class="button primary full" type="submit">Sign in</button></form>
+  <p id="authMessage" class="muted small"></p><button id="toggleAuth" class="text-button">Need an account? Create one</button>
+</dialog>
+<script src="./config.js"></script><script src="./app.js"></script>
+</body></html>

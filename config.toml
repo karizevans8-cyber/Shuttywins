@@ -1,0 +1,4 @@
+project_id = "syndycgktzuoansjapeh"
+
+[functions.place-practice-order]
+verify_jwt = false
