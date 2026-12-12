@@ -1,0 +1,2 @@
+# Shuttywins
+Visual trading stimulator
