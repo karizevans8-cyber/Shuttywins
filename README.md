@@ -43,3 +43,4 @@ Do not send secrets in chat. The secret key previously shared in chat should be 
 - Crypto and FX feeds are public informational feeds, not guaranteed executable quotes. Check provider terms, rate limits and commercial-use permissions before business use.
 - Security headers are a baseline, not a penetration test or security guarantee. Before any public commercial launch, add rate limiting, bot protection, admin MFA, monitoring, backups, privacy/terms disclosures, incident response, and independent security review.
 - Do not describe simulated activity as live trading. Real execution and customer-money handling require an appropriately authorized provider and legal review.
+SHUTTYWINS website deployment update 
