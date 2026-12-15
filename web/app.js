@@ -43,16 +43,93 @@
       selectCoin("bitcoin");
     }catch(e){$("cryptoGrid").innerHTML=`<div class="loading">${e.message}. Try refreshing later.</div>`;$("marketStatus").textContent="Market feed unavailable";}
   }
+let chartTimer = null;
+
   async function selectCoin(id){
-    const c=crypto.find(x=>x.id===id);if(!c)return;
-    $("chartTitle").textContent=`${c.symbol.toUpperCase()} / USD`;$("chartPrice").textContent=money(c.current_price);
-    try{
-      const r=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=1`);
-      if(!r.ok)throw new Error("Chart feed unavailable");
-      const d=await r.json(),points=(d.prices||[]).filter((_,i)=>i%Math.max(1,Math.floor((d.prices||[]).length/30))===0);
-      const ctx=$("priceChart").getContext("2d");if(chart)chart.destroy();
-      chart=new Chart(ctx,{type:"line",data:{labels:points.map(p=>new Date(p[0]).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})),datasets:[{data:points.map(p=>p[1]),borderColor:"#77e0bd",backgroundColor:"rgba(119,224,189,.10)",fill:true,tension:.3,pointRadius:0,borderWidth:2}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#91a0b8",maxTicksLimit:6},grid:{display:false}},y:{ticks:{color:"#91a0b8"},grid:{color:"#263247"}}}}});
-    }catch(e){$("chartTitle").textContent=`${c.symbol.toUpperCase()} / USD · chart unavailable`;}
+    const c = crypto.find(x => x.id === id);
+    if (!c) return;
+
+    $("chartTitle").textContent = `${c.symbol.toUpperCase()} / USD`;
+    $("chartPrice").textContent = money(c.current_price);
+
+    try {
+      const r = await fetch(
+        `https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=1`
+      );
+      if (!r.ok) throw new Error("Chart feed unavailable");
+
+      const d = await r.json();
+      const points = (d.prices || []).slice(-30);
+
+      const ctx = $("priceChart").getContext("2d");
+      if (chart) chart.destroy();
+
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: points.map(p =>
+            new Date(p[0]).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit"
+            })
+          ),
+          datasets: [{
+            data: points.map(p => p[1]),
+            borderColor: "#77e0bd",
+            backgroundColor: "rgba(119,224,189,.10)",
+            fill: true,
+            tension: .3,
+            pointRadius: 0,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          animation: { duration: 700 },
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#91a0b8", maxTicksLimit: 6 }, grid: { display: false } },
+            y: { ticks: { color: "#91a0b8" }, grid: { color: "#263247" } }
+          }
+        }
+      });
+
+      if (chartTimer) clearInterval(chartTimer);
+
+      chartTimer = setInterval(async () => {
+        try {
+          const latest = await fetch(
+            `https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=usd`
+          );
+          if (!latest.ok) return;
+
+          const prices = await latest.json();
+          const price = prices[id]?.usd;
+          if (!price || !chart) return;
+
+          chart.data.labels.push(new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+          }));
+          chart.data.datasets[0].data.push(price);
+
+          if (chart.data.labels.length > 30) {
+            chart.data.labels.shift();
+            chart.data.datasets[0].data.shift();
+          }
+
+          chart.update();
+          $("chartPrice").textContent = money(price);
+        } catch (e) {
+          console.log("Price update unavailable", e);
+        }
+      }, 60000);
+
+    } catch (e) {
+      $("chartTitle").textContent =
+        `${c.symbol.toUpperCase()} / USD · chart unavailable`;
+    }
   }
   async function loadFx(){
     try{const r=await fetch("https://api.frankfurter.app/latest?from=EUR&to=USD,GBP,KES,JPY");if(!r.ok)throw new Error();const d=await r.json();$("fxGrid").innerHTML=Object.entries(d.rates).map(([k,v])=>`<article class="fx"><span>EUR / ${k}</span><strong>${Number(v).toLocaleString(undefined,{maximumFractionDigits:4})}</strong><span>1 EUR = ${k}</span></article>`).join("");}
