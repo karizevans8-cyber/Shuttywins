@@ -1,5 +1,8 @@
 (() => {
-  const cfg = window.SHUTTYWINS_CONFIG || {};
+  const cfg = window.SHUTTYWINS_CONFIG || {};window.SHUTTYWINS_CONFIG = {
+  SUPABASE_URL: "https://syndycgktzuoansjapeh.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_harPkq8bdYzoTkMLk8bssA_NcKcb8PP"
+};
   const $ = id => document.getElementById(id);
   const money = n => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:n<1?6:2}).format(n);
   let supabase = null, session = null, crypto = [], chart = null, signup = false;
